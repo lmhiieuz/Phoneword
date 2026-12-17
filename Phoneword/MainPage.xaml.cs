@@ -1,24 +1,40 @@
-﻿namespace Phoneword
+﻿namespace Phoneword;
+
+public partial class MainPage : ContentPage
 {
-    public partial class MainPage : ContentPage
+    string? translatedNumber;
+
+    public MainPage()
     {
-        int count = 0;
+        InitializeComponent();
+    }
 
-        public MainPage()
+    private void OnTranslate(object sender, EventArgs e)
+    {
+        string enteredNumber = PhoneNumberText.Text;
+        translatedNumber = PhonewordTranslator.ToNumber(enteredNumber);
+
+        if (!string.IsNullOrEmpty(translatedNumber))
         {
-            InitializeComponent();
+            CallButton.IsEnabled = true;
+            CallButton.Text = "Call " + translatedNumber;
         }
-
-        private void OnCounterClicked(object? sender, EventArgs e)
+        else
         {
-            count++;
+            CallButton.IsEnabled = false;
+            CallButton.Text = "Call";
+        }
+    }
 
-            if (count == 1)
-                CounterBtn.Text = $"Clicked {count} time";
-            else
-                CounterBtn.Text = $"Clicked {count} times";
-
-            SemanticScreenReader.Announce(CounterBtn.Text);
+    async void OnCall(object sender, System.EventArgs e)
+    {
+        if (await this.DisplayAlertAsync(
+            "Dial a Number",
+            "Would you like to call " + translatedNumber + "?",
+            "Yes",
+            "No"))
+        {
+            // TODO: dial the phone
         }
     }
 }
